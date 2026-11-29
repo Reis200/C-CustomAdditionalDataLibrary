@@ -1,5 +1,13 @@
+# -fanalyzer
+#     Enable GCC's static analysis of possible execution paths.
+#     Detects potential memory leaks, double frees, use-after-free,
+#     NULL dereferences and other programming errors.
+#     Does not require sanitizer runtime libraries.
+#     May significantly increase compilation time.
+
 CC = gcc
 CFLAGS = -std=c11 -O2 -Wall -Wextra -Wpedantic -Iinclude -Itests
+CFLAGS += -fanalyzer
 TARGET = tests/tests.exe
 OBJECTS = build/hashmap.o \
           build/tests_hashmap.o \

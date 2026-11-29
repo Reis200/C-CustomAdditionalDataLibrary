@@ -375,7 +375,11 @@ void queue_destroy(Queue *queue,void (*destroyData)(void *data)){
 //
 // The caller defines how one stored element is printed.
 void queue_print(const Queue *queue,void (*print_func)(const void *data)){
-    if (queue == NULL || print_func == NULL){
+    if (queue == NULL){
+        printf("NULL QUEUE\n");
+        return;
+    } else if (print_func == NULL){
+        printf("INVALID/NULL CALLBACK\n");
         return;
     }
 
