@@ -210,6 +210,9 @@ void maybe_print(const Maybe *maybe,void (*print_func)(const void *data)){
     if (maybe == NULL){
         printf("[MAYBE_INVALID]\n");
         return;
+    }else if (print_func == NULL){
+        printf("INVALID/NULL CALLBACK\n");
+        return;
     }
 
     if (maybe->maybeState == JUST){

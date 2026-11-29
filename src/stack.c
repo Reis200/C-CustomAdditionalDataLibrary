@@ -315,7 +315,11 @@ void stack_destroy(Stack *stack,void (*destroyData)(void *data)){
 //
 // This function does not modify the stack.
 void stack_print(const Stack *stack,void (*print_func)(const void *data)){
-    if (stack == NULL || print_func == NULL){
+    if (stack == NULL){
+        printf("NULL STACK\n");
+        return;
+    } else if (print_func == NULL){
+        printf("INVALID/NULL CALLBACK\n");
         return;
     }
 

@@ -364,6 +364,9 @@ void either_print(const Either *either,void (*print_func)(const void *data)){
     if (either == NULL){
         printf("[EITHER_INVALID]\n");        
         return;
+    } else if (print_func == NULL){
+        printf("INVALID/NULL CALLBACK\n");
+        return;
     }
 
     printf("[");
