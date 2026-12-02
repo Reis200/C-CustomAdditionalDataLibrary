@@ -198,7 +198,7 @@ void maybe_destroy(Maybe *maybe,void (*destroyData)(void *data)){
 // Print the current Maybe state for debugging.
 //
 // Examples:
-//     [JUST: 42]
+//     [JUST 42]
 //     [NOTHING]
 //     [MAYBE_INVALID]
 //
@@ -211,16 +211,12 @@ void maybe_print(const Maybe *maybe,void (*print_func)(const void *data)){
         printf("[MAYBE_INVALID]\n");
         return;
     }else if (print_func == NULL){
-        printf("INVALID/NULL CALLBACK\n");
+        printf("[INVALID/NULL CALLBACK]\n");
         return;
     }
 
     if (maybe->maybeState == JUST){
-        if (print_func == NULL){
-            return;
-        }
-
-        printf("[JUST: ");
+        printf("[JUST ");
         print_func(maybe->data);
         printf("]\n");
     }

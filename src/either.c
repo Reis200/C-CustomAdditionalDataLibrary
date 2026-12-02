@@ -365,7 +365,7 @@ void either_print(const Either *either,void (*print_func)(const void *data)){
         printf("[EITHER_INVALID]\n");        
         return;
     } else if (print_func == NULL){
-        printf("INVALID/NULL CALLBACK\n");
+        printf("[INVALID/NULL CALLBACK]\n");
         return;
     }
 
@@ -373,18 +373,12 @@ void either_print(const Either *either,void (*print_func)(const void *data)){
 
     switch (either->eitherState){
         case RIGHT:
-            if (print_func == NULL){
-                printf("RIGHT");
-            } else{
-                print_func(either->data.right);
-            }
+            printf("RIGHT ");
+            print_func(either->data.right);
             break;
         case LEFT:
-            if (print_func == NULL){
-                printf("LEFT");
-            } else{
-                print_func(either->data.left);
-            }
+            printf("LEFT ");
+            print_func(either->data.left);
             break;
         case EITHER_INVALID:
             printf("EITHER_INVALID");

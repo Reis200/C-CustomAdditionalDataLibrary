@@ -189,6 +189,112 @@ static void tests_either_setData(void){
 }
 
 
+/* ============================================================
+   Debugging
+   ============================================================ */
+static size_t print_count = 0;
+static void test_print_int(const void *data){
+    printf("%d",*(const int *)data);
+    print_count++;
+}
+static void test_print_char(const void *data){
+    printf("%s",(const char *)data);
+    print_count++;
+}
+
+void test_either_print_RIGHT_with_valid_printfunc(void){
+    int data = 5;
+    Either *either = either_create(RIGHT, &data);
+    printf("Expected: [RIGHT 5]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    either_print(either,test_print_int);
+
+     print_test_result("test_either_print_RIGHT_with_valid_printfunc",print_count == 1 && either_getState(either) == RIGHT);
+    either_destroy(either, NULL);
+}
+
+void test_either_print_RIGHT_with_invalid_printfunc(void){
+    int data = 5;
+    Either *either = either_create(RIGHT, &data);
+    printf("Expected: [INVALID/NULL CALLBACK]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    either_print(either,NULL);
+
+    print_test_result("test_either_print_RIGHT_with_invalid_printfunc",print_count == 0 && either_getState(either) == RIGHT);
+    either_destroy(either, NULL);
+}
+
+void test_either_print_LEFT_with_valid_printfunc(void){
+    char *err = "error404";
+    Either *either = either_create(LEFT, err);
+    printf("Expected: [LEFT error404]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    either_print(either,test_print_char);
+
+    print_test_result("test_either_print_LEFT_with_valid_printfunc",print_count == 1 && either_getState(either) == LEFT);
+    either_destroy(either, NULL);
+}
+
+void test_either_print_LEFT_with_invalid_printfunc(void){
+    char *err = "error404";
+    Either *either = either_create(LEFT, err);
+    printf("Expected: [INVALID/NULL CALLBACK]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    either_print(either,NULL);
+
+    print_test_result("test_either_print_LEFT_with_invalid_printfunc",print_count == 0 && either_getState(either) == LEFT);
+    either_destroy(either, NULL);
+}
+
+void test_either_print_NONE_EitherState(void){
+    Either *either = either_create(NONE, NULL);
+    printf("Expected: [NONE]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    either_print(either,test_print_char);
+
+    print_test_result("test_either_print_NONE_EitherState",print_count == 0 && either_getState(either) == NONE);
+    either_destroy(either, NULL);
+}
+
+void test_either_print_handles_null_either(void){
+    printf("Expected: [EITHER_INVALID]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    either_print(NULL,test_print_int);
+
+    print_test_result("test_either_print_handles_null_either",print_count == 0);
+}
+
+void test_either_print_handles_null_arguments(void){
+    printf("Expected: [EITHER_INVALID]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    either_print(NULL,NULL);
+
+    print_test_result("test_either_print_handles_null_arguments",print_count == 0);
+}
+
+
+
 void either_main(void){
     printf("\n========================================\n");
     printf("           STARTING EITHER TESTS\n");
@@ -205,6 +311,14 @@ void either_main(void){
     tests_either_getData();
 
     tests_either_setData();
+
+    test_either_print_RIGHT_with_valid_printfunc();
+    test_either_print_RIGHT_with_invalid_printfunc();
+    test_either_print_LEFT_with_valid_printfunc();
+    test_either_print_LEFT_with_invalid_printfunc();
+    test_either_print_NONE_EitherState();
+    test_either_print_handles_null_either();
+    test_either_print_handles_null_arguments();
 
     printf("\n========================================\n");
     printf("            EITHER TESTS FINISHED\n");

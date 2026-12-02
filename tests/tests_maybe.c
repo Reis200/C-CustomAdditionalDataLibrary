@@ -160,6 +160,95 @@ static void tests_maybe_setData(void){
     destroy_count = 0;
 }
 
+/* ============================================================
+   Debugging
+   ============================================================ */
+static size_t print_count = 0;
+static void test_print_int(const void *data){
+    printf("%d",*(const int *)data);
+    print_count++;
+}
+
+void test_maybe_print_JUST_with_valid_printfunc(void){
+    int data = 5;
+    Maybe *maybe = maybe_create();
+    maybe_setData(maybe,&data,NULL);
+    printf("Expected: [JUST 5]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    maybe_print(maybe,test_print_int);
+
+    print_test_result("test_maybe_print_JUST_with_valid_printfunc",print_count == 1 && maybe_getState(maybe) == JUST);
+    maybe_destroy(maybe, NULL);
+}
+
+void test_maybe_print_JUST_with_invalid_printfunc(void){
+    int data = 5;
+    Maybe *maybe = maybe_create();
+    maybe_setData(maybe,&data,NULL);
+    printf("Expected: [INVALID/NULL CALLBACK]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    maybe_print(maybe,NULL);
+
+    print_test_result("test_maybe_print_JUST_with_invalid_printfunc",print_count == 0 && maybe_getState(maybe) == JUST);
+    maybe_destroy(maybe, NULL);
+}
+
+void test_maybe_print_NOTHING_with_valid_printfunc(void){
+    Maybe *maybe = maybe_create();
+    printf("Expected: [NOTHING]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    maybe_print(maybe,test_print_int);
+    
+    print_test_result("test_maybe_print_NOTHING_with_valid_printfunc",print_count == 0 && maybe_getState(maybe) == NOTHING);
+    maybe_destroy(maybe, NULL);
+}
+
+void test_maybe_print_NOTHING_with_invalid_printfunc(void){
+    Maybe *maybe = maybe_create();
+    printf("Expected: [INVALID/NULL CALLBACK]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    maybe_print(maybe,NULL);
+
+    print_test_result("test_maybe_print_NOTHING_with_invalid_printfunc",print_count == 0 && maybe_getState(maybe) == NOTHING);
+    maybe_destroy(maybe, NULL);
+}
+
+void test_maybe_print_handles_null_maybe(void){
+    printf("Expected: [MAYBE_INVALID]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    maybe_print(NULL,test_print_int);
+
+    print_test_result("test_maybe_print_handles_null_maybe",print_count == 0);
+}
+
+void test_maybe_print_handles_null_arguments(void){
+    printf("Expected: [MAYBE_INVALID]\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    maybe_print(NULL,NULL);
+
+    print_test_result("test_maybe_print_handles_null_arguments",print_count == 0);
+}
+
+
+
 
 void maybe_main(void){
     printf("\n========================================\n");
@@ -177,6 +266,16 @@ void maybe_main(void){
     tests_maybe_getData();
 
     tests_maybe_setData();
+
+    
+    test_maybe_print_JUST_with_valid_printfunc();
+    test_maybe_print_JUST_with_invalid_printfunc();
+    test_maybe_print_NOTHING_with_valid_printfunc();
+    test_maybe_print_NOTHING_with_invalid_printfunc();
+    test_maybe_print_handles_null_maybe();
+    test_maybe_print_handles_null_arguments();
+
+
 
     printf("\n========================================\n");
     printf("            MAYBE TESTS FINISHED\n");

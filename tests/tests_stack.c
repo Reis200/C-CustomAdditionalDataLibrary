@@ -323,6 +323,114 @@ static void test_stack_clear_handles_non_freeable_memory(void){ // stack pointer
     destroy_count = 0;
 }
 
+/* ============================================================
+   Debugging
+   ============================================================ */
+static size_t print_count = 0;
+static void test_print_int(const void *data){
+    printf("%d",*(int *)data);
+    print_count++;
+}
+
+void test_stack_print_populated_stack(void){
+    size_t size = 5;
+    Stack *stack = stack_reserve(size);
+    int values[] = {1,2,3,4,5};
+    for (size_t n = 0; n < 5;n++){
+        stack_push(stack,&values[n]);
+    }
+    printf("Expected: BOTTOM -> [1, 2, 3, 4, 5] <- TOP\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    stack_print(stack,test_print_int);
+
+    stack_destroy(stack, NULL);
+
+    print_test_result("test_stack_print_populated_stack",print_count == 5);
+}
+
+void test_stack_print_empty_stack(void){
+    Stack *stack = stack_create();
+    printf("Expected: BOTTOM -> [] <- TOP\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    stack_print(stack,test_print_int);
+
+    stack_destroy(stack, NULL);
+
+    print_test_result("test_stack_print_empty_stack",print_count == 0);
+}
+
+void test_stack_print_handles_null_stack(void){
+    printf("Expected: NULL STACK\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    stack_print(NULL,test_print_int);
+
+    print_test_result("test_stack_print_handles_null_stack",print_count == 0);
+}
+
+void test_stack_print_handles_null_callback(void){
+    size_t size = 5;
+    Stack *stack = stack_reserve(size);
+    int values[] = {1,2,3,4,5};
+    for (size_t n = 0; n < 5;n++){
+        stack_push(stack,&values[n]);
+    }
+    printf("Expected: INVALID/NULL CALLBACK\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    stack_print(stack,NULL);
+
+    stack_destroy(stack, NULL);
+
+    print_test_result("test_stack_print_handles_null_callback",print_count == 0);
+}
+
+void test_stack_print_preserves_stack(void){
+    size_t size = 5;
+    Stack *stack = stack_reserve(size);
+    int values[] = {1,2,3,4,5};
+    for (size_t n = 0; n < 5;n++){
+        stack_push(stack,&values[n]);
+    }
+    printf("Expected: BOTTOM -> [1, 2, 3, 4, 5] <- TOP\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    stack_print(stack,test_print_int);
+
+    print_test_result("test_stack_print_preserves_stack",print_count == 5 && stack_size(stack) == 5 && stack_capacity(stack) == 5);
+
+    stack_destroy(stack, NULL);
+}
+
+void test_stack_print_single_element(void){
+    size_t size = 5;
+    Stack *stack = stack_reserve(size);
+    int value = 1;
+    stack_push(stack,&value);
+    printf("Expected: BOTTOM -> [1] <- TOP\n");
+    printf("Actual: ");
+
+    print_count = 0;
+
+    stack_print(stack,test_print_int);
+
+    print_test_result("test_stack_print_single_element",print_count == 1 && stack_size(stack) == 1 && stack_capacity(stack) == 5);
+
+    stack_destroy(stack, NULL);
+}
+
 void stack_main(void){
     printf("\n========================================\n");
     printf("           STARTING STACK TESTS\n");
@@ -354,6 +462,12 @@ void stack_main(void){
     test_stack_clear_keeps_stack_capacity();
     test_stack_clear_handles_non_freeable_memory(); // stack pointers (non-heap)
 
+    test_stack_print_populated_stack();
+    test_stack_print_empty_stack();
+    test_stack_print_handles_null_stack();
+    test_stack_print_handles_null_callback();
+    test_stack_print_preserves_stack();
+    test_stack_print_single_element();
 
     printf("\n========================================\n");
     printf("            STACK TESTS FINISHED\n");
