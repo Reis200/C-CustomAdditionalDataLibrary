@@ -16,5 +16,6 @@ int main(void){
     maybe_main();
     either_main();
     queue_main();
+    dynamicarray_main();
     return 0;
 }

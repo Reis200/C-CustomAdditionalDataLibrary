@@ -834,7 +834,11 @@ void singlyLinkedList_destroy(SinglyLinkedList *singlyLinkedList,void (*destroyD
 //
 //     O(n)
 void singlyLinkedList_print(const SinglyLinkedList *singlyLinkedList,void (*print_func)(const void *data)){
-    if (singlyLinkedList == NULL || print_func == NULL){
+    if (singlyLinkedList == NULL){
+        printf("[NULL SinglyLinkedList]\n");
+        return;
+    } else if (print_func == NULL){
+        printf("INVALID/NULL PRINTFUNC\n");
         return;
     }
     printf("[");

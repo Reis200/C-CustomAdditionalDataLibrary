@@ -1,7 +1,6 @@
 #include "queue.h"
 #include "tests.h"
 
-#include <stdbool.h>
 #include <stddef.h>
 
 // private global variable counts the amount of freeing done / objects destroyed safely
@@ -17,14 +16,14 @@ static void test_destroy_int(void *data){
    Construction
    ============================================================ */
 
-void test_queue_create_functions_when_memory_is_available(void){
+static void test_queue_create_functions_when_memory_is_available(void){
     Queue *queue = queue_create();
     bool isNonNull = (queue != NULL);
     queue_destroy(queue,NULL);
     print_test_result("test_queue_create_functions_when_memory_is_available",isNonNull);
 }
 
-void test_queue_reserve_functions_intended(void){
+static void test_queue_reserve_functions_intended(void){
     size_t capacity = 5;
     Queue *queue = queue_reserve(capacity);
     bool isNonNull = (queue != NULL);
@@ -37,7 +36,7 @@ void test_queue_reserve_functions_intended(void){
    Insertion
    ============================================================ */
 
-void test_queue_enqueue_works_as_intended(void){
+static void test_queue_enqueue_works_as_intended(void){
     size_t capacity = 5; size_t size = 5;
     Queue *queue = queue_reserve(capacity);
     int *tempPtr = &(int){5};
@@ -52,7 +51,7 @@ void test_queue_enqueue_works_as_intended(void){
     print_test_result("test_queue_enqueue_works_as_intended",isNonNull && isCapacitySet && isSizeVerified && enqueued_right);
 }
 
-void test_queue_enqueue_handles_overflows(void){
+static void test_queue_enqueue_handles_overflows(void){
     size_t capacity = 5; size_t size = 10;
     Queue *queue = queue_reserve(capacity);
     bool enqueued_right = true;
@@ -68,12 +67,12 @@ void test_queue_enqueue_handles_overflows(void){
     print_test_result("test_queue_enqueue_handles_overflows",isNonNull && isCapacitySet && isSizeVerified && enqueued_right);
 }
 
-void test_queue_enqueue_handles_null_queue(void){
+static void test_queue_enqueue_handles_null_queue(void){
     int *temp = &(int){5};
     (queue_enqueue(NULL,temp)) ? print_test_result("test_queue_enqueue_handles_null_queue",false) : print_test_result("test_queue_enqueue_handles_null_queue",true); 
 }
 
-void test_queue_enqueue_handles_invalid_data(void){
+static void test_queue_enqueue_handles_invalid_data(void){
     (queue_enqueue(NULL,NULL)) ? print_test_result("test_queue_enqueue_handles_invalid_data",false) : print_test_result("test_queue_enqueue_handles_invalid_data",true);
 }
 
@@ -81,7 +80,7 @@ void test_queue_enqueue_handles_invalid_data(void){
    Access
    ============================================================ */
 
-void test_queue_peek_succeeds_when_intended(void){
+static void test_queue_peek_succeeds_when_intended(void){
     size_t capacity = 5; size_t size = 5;
     Queue *queue = queue_reserve(capacity);
     int values[] = {1,2,3,4,5};
@@ -92,14 +91,14 @@ void test_queue_peek_succeeds_when_intended(void){
     print_test_result("test_queue_peek_succeeds_when_intended", peekNonNullTempPtr != NULL && peekNonNullTempPtr == &values[0] && *(const int*) peekNonNullTempPtr == values[0]);
     queue_destroy(queue,NULL);
 }
-void test_queue_peek_handles_empty_queue(void){
+static void test_queue_peek_handles_empty_queue(void){
     size_t capacity = 5;
     Queue *queue = queue_reserve(capacity);
     const void *peekNull = queue_peek(queue);
     print_test_result("test_queue_peek_handles_empty_queue",peekNull == NULL);
     queue_destroy(queue,NULL);
 }
-void test_queue_peek_does_not_modify_queue(void){
+static void test_queue_peek_does_not_modify_queue(void){
     size_t capacity = 5; size_t size = 5;
     Queue *queue = queue_reserve(capacity);
     int *tempPtr = &(int){5};
@@ -119,7 +118,7 @@ void test_queue_peek_does_not_modify_queue(void){
    Removal
    ============================================================ */
 
-void test_queue_dequeue_succeeds_when_intended(void){
+static void test_queue_dequeue_succeeds_when_intended(void){
     size_t capacity = 5; size_t size = 5;
     Queue *queue = queue_reserve(capacity);
     int values[] = {1,2,3,4,5};
@@ -149,7 +148,7 @@ void test_queue_dequeue_succeeds_when_intended(void){
     );
     queue_destroy(queue,NULL);
 }
-void test_queue_dequeue_handles_empty_queue(void){
+static void test_queue_dequeue_handles_empty_queue(void){
     size_t capacity = 5;
     Queue *queue = queue_reserve(capacity);
     void *dequeueNull = queue_dequeue(queue);
@@ -157,7 +156,7 @@ void test_queue_dequeue_handles_empty_queue(void){
     queue_destroy(queue,NULL);
 }
 
-void test_queue_dequeue_handles_null_queue(void){
+static void test_queue_dequeue_handles_null_queue(void){
     print_test_result("test_queue_dequeue_handles_NULL_queue",queue_dequeue(NULL) == NULL);
 }
 
@@ -166,7 +165,7 @@ void test_queue_dequeue_handles_null_queue(void){
    Observation
    ============================================================ */
 
-void test_queue_size(void){
+static void test_queue_size(void){
     size_t capacity = 5; size_t size = 10;
     Queue *queue = queue_reserve(capacity);
     bool isSizeVerified0 = (queue_size(queue) == 0);
@@ -179,7 +178,7 @@ void test_queue_size(void){
     queue_destroy(queue,test_destroy_int);
     print_test_result("test_queue_size",isSizeVerified0 & isSizeVerified1);
 }
-void test_queue_capacity(void){
+static void test_queue_capacity(void){
     Queue *queue = queue_create();
     bool isCapacityVerified0 = (queue_capacity(queue) == 0);
     queue_destroy(queue,NULL);
@@ -189,7 +188,7 @@ void test_queue_capacity(void){
     print_test_result("test_queue_capacity",isCapacityVerified0 & isCapacityVerified1);
 }
 
-void test_queue_is_empty(void){
+static void test_queue_is_empty(void){
     print_test_result("test_queue_is_empty",queue_is_empty(queue_create()) && queue_is_empty(NULL));
 }
 
@@ -198,7 +197,7 @@ void test_queue_is_empty(void){
    Lifetime Management
    ============================================================ */
 
-void test_queue_destroy_functions_as_intended(void){
+static void test_queue_destroy_functions_as_intended(void){
     Queue *queue = queue_reserve(5);
     int *a = malloc(sizeof(*a));
     int *b = malloc(sizeof(*b));
@@ -214,11 +213,11 @@ void test_queue_destroy_functions_as_intended(void){
     // reset destroy count for future use
     destroy_count = 0;
 }
-void test_queue_destroy_handles_null_queue(void){
+static void test_queue_destroy_handles_null_queue(void){
     queue_destroy(NULL,NULL);
     print_test_result("test_queue_destroy_handles_null_queue",true);
 }
-void test_queue_destroy_handles_non_freeable_memory(void){
+static void test_queue_destroy_handles_non_freeable_memory(void){
     Queue *queue = queue_reserve(5);
     char *a = "123";
     char *b = "name";
@@ -235,7 +234,7 @@ void test_queue_destroy_handles_non_freeable_memory(void){
     print_test_result("test_queue_destroy_handles_non_freeable_memory",true);
 } 
 
-void test_queue_clear_destroys_elements_and_preserves_queue(void){
+static void test_queue_clear_destroys_elements_and_preserves_queue(void){
     Queue *queue = queue_reserve(5);
     int *a = malloc(sizeof(*a));
     int *b = malloc(sizeof(*b));
@@ -251,7 +250,7 @@ void test_queue_clear_destroys_elements_and_preserves_queue(void){
     // reset destroy count for future use
     destroy_count = 0;
 }
-void test_queue_clear_keeps_queue_capacity(void){
+static void test_queue_clear_keeps_queue_capacity(void){
     Queue *queue = queue_reserve(5);
     int *a = malloc(sizeof(*a));
     int *b = malloc(sizeof(*b));
@@ -269,7 +268,7 @@ void test_queue_clear_keeps_queue_capacity(void){
     
 }
 
-void test_queue_clear_handles_non_freeable_memory(void){
+static void test_queue_clear_handles_non_freeable_memory(void){
     Queue *queue = queue_reserve(5);
     char *a = "test1";
     char *b = "test2";
@@ -295,7 +294,7 @@ static void test_print_int(const void *data){
     print_count++;
 }
 
-void test_queue_print_populated_queue(void){
+static void test_queue_print_populated_queue(void){
     size_t size = 5;
     Queue *queue = queue_reserve(size);
     int values[] = {1,2,3,4,5};
@@ -314,7 +313,7 @@ void test_queue_print_populated_queue(void){
     print_test_result("test_queue_print_populated_queue",print_count == 5);
 }
 
-void test_queue_print_empty_queue(void){
+static void test_queue_print_empty_queue(void){
     Queue *queue = queue_create();
     printf("Expected: FRONT -> [] <- BACK\n");
     printf("Actual: ");
@@ -328,7 +327,7 @@ void test_queue_print_empty_queue(void){
     print_test_result("test_queue_print_empty_queue",print_count == 0);
 }
 
-void test_queue_print_handles_null_queue(void){
+static void test_queue_print_handles_null_queue(void){
     printf("Expected: NULL QUEUE\n");
     printf("Actual: ");
 
@@ -339,7 +338,7 @@ void test_queue_print_handles_null_queue(void){
     print_test_result("test_queue_print_handles_null_queue",print_count == 0);
 }
 
-void test_queue_print_handles_null_callback(void){
+static void test_queue_print_handles_null_callback(void){
     size_t size = 5;
     Queue *queue = queue_reserve(size);
     int values[] = {1,2,3,4,5};
@@ -358,7 +357,7 @@ void test_queue_print_handles_null_callback(void){
     print_test_result("test_queue_print_handles_null_callback",print_count == 0);
 }
 
-void test_queue_print_preserves_queue(void){
+static void test_queue_print_preserves_queue(void){
     size_t size = 5;
     Queue *queue = queue_reserve(size);
     int values[] = {1,2,3,4,5};
@@ -377,7 +376,7 @@ void test_queue_print_preserves_queue(void){
     queue_destroy(queue, NULL);
 }
 
-void test_queue_print_single_element(void){
+static void test_queue_print_single_element(void){
     size_t size = 5;
     Queue *queue = queue_reserve(size);
     int value = 1;

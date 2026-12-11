@@ -230,7 +230,7 @@ const void *array_get(const DynamicArray *array,size_t index){
 // newData is the same pointer at that index (duplicate) then nothing changed.
 //
 // Returns:
-//     true  -> replacement succeeded
+//     true  -> replacement succeeded or nothing changed
 //     false -> array is NULL, newData is invalid, or index is invalid
 bool array_set(DynamicArray *array,size_t index,void *newData,void (*destroyPreviousData)(void *data)){
    if (array == NULL || index >= array->size || newData == NULL){
@@ -242,7 +242,6 @@ bool array_set(DynamicArray *array,size_t index,void *newData,void (*destroyPrev
    if (destroyPreviousData != NULL){
       destroyPreviousData(array->items[index]);
    }
-   array->items[index] = NULL;
    array->items[index] = newData;
    return true;
 }
@@ -339,7 +338,7 @@ size_t array_capacity(const DynamicArray *array){
 }
 
 
-// Return true if the array contains no live elements.
+// Return true if the array contains no live elements. 
 //
 // A NULL array is treated as empty.
 bool array_is_empty(const DynamicArray *array){
@@ -414,7 +413,11 @@ void array_destroy(DynamicArray *array,void (*destroyData)(void *data)){
 //
 // This function does not modify the array.
 void array_print(const DynamicArray *array,void (*print_func)(const void *data)){
-   if (array == NULL || print_func == NULL){
+   if (array == NULL){
+      printf("[NULL ARRAY]\n");
+      return;
+   } else if (print_func == NULL){
+      printf("INVALID/NULL PRINTFUNC\n");
       return;
    }
    printf("[");
